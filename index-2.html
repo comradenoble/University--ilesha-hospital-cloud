@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+<title>University of Ilesha Hospital Cloud</title>
+<style>
+:root{--green:#075e54;--green2:#0b8274;--ink:#172b2a;--muted:#647573;--bg:#f3f7f6;--line:#dce7e4;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--green),#0c776b);color:white;padding:20px 18px}
+.wrap{max-width:1120px;margin:auto}header h1{margin:0;font-size:clamp(21px,4vw,30px)}header p{margin:7px 0 0;color:#d7eeea}
+.auth-stage{position:relative;isolation:isolate;min-height:calc(100vh - 155px);padding:1px 0 22px;overflow:hidden}
+.auth-stage:before,.auth-stage:after{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;}
+.auth-stage:before{background-image:url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1800&q=85');animation:buildingSlide 18s infinite;}
+.auth-stage:after{background-image:url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1800&q=85');animation:receptionSlide 18s infinite;}
+@keyframes buildingSlide{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes receptionSlide{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+.auth-stage .shade{position:absolute;inset:0;background:rgba(5,35,31,.42);z-index:-1;pointer-events:none}
+.notice{background:rgba(255,250,231,.94);backdrop-filter:blur(5px);border:1px solid #f0d78b;color:#725313;padding:11px 14px;border-radius:10px;margin:16px 0;font-size:13px;line-height:1.5}
+.login{max-width:430px;margin:34px auto;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);padding:24px;border-radius:16px;box-shadow:0 8px 28px #102d2a55}
+h2{margin:0 0 16px;font-size:21px}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9d5;border-radius:8px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}button{border:0;border-radius:8px;padding:11px 15px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f1ef;color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.error{color:var(--red);font-size:13px;margin-top:10px}
+.app{display:none}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;flex-wrap:wrap}
+.userpill{background:#e3efec;color:var(--green);padding:8px 11px;border-radius:20px;font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px}
+nav button{white-space:nowrap;background:#e4eeeb;color:var(--green)}nav button.active{background:var(--green);color:white}
+main{padding-bottom:35px}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin:10px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.stat b{display:block;font-size:27px;color:var(--green);margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f0f6f4}
+.rowtitle{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}.tag{display:inline-block;background:#e6f2ef;color:var(--green);padding:4px 8px;border-radius:20px;font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){.auth-stage{min-height:calc(100vh - 145px)}.login{margin:20px 10px;padding:19px}.panel{padding:14px}.topbar{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.auth-stage:before,.auth-stage:after{animation:none}.auth-stage:after{opacity:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>University of Ilesha Hospital Cloud</h1><p>Patient diagnosis and treatment record management</p></div></header>
+<div class="wrap auth-stage">
+<div class="shade" aria-hidden="true"></div>
+<div class="notice"><b>Academic demonstration only:</b> This is a browser-based prototype. Records are saved only in this browser's local storage; this is not a live hospital cloud database. Do not enter real patient information or use it for clinical decisions.</div>
+
+<section id="login" class="login">
+<h2>Sign in to the system</h2>
+<p class="small">Use one of the demonstration accounts below.</p>
+<label for="username">Username</label><input id="username" autocomplete="username" placeholder="Enter username">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+<button style="width:100%;margin-top:17px" onclick="login()">Login</button>
+<div id="loginError" class="error"></div>
+<p class="small" style="margin-top:16px"><b>Demo accounts</b><br>Admin: admin / admin123<br>Doctor: doctor / doc123<br>Nurse: nurse / nurse123</p>
+</section>
+</div>
+
+<div class="wrap">
+<section id="app" class="app">
+<div class="topbar"><div><b>Hospital Management Dashboard</b><div class="small">Secure access demonstration</div></div><div><span id="who" class="userpill"></span> <button class="secondary" onclick="logout()">Log out</button></div></div>
+<nav>
+<button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Dashboard</button>
+<button data-tab="patients" onclick="showTab('patients',this)">Patients</button>
+<button data-tab="diagnosis" onclick="showTab('diagnosis',this)">Diagnosis</button>
+<button data-tab="treatment" onclick="showTab('treatment',this)">Treatment</button>
+</nav>
+<main>
+<section id="dashboard" class="tab">
+<h2>Overview</h2><div class="stats">
+<div class="stat">Registered patients<b id="patientCount">0</b></div>
+<div class="stat">Diagnosis records<b id="diagnosisCount">0</b></div>
+<div class="stat">Treatment records<b id="treatmentCount">0</b></div>
+</div>
+<div class="panel"><h2>System functions</h2><p class="small">Register patients, record diagnosis details, and document treatment information. Use the navigation tabs above to access each function.</p><span class="tag">University of Ilesha case study</span></div>
+</section>
+
+<section id="patients" class="tab hidden">
+<div class="rowtitle"><h2>Patient registration</h2><button class="secondary" onclick="exportData()">Export demo data (JSON)</button></div>
+<div class="panel">
+<div class="grid">
+<div><label>Patient ID</label><input id="pId" placeholder="e.g. P001"></div>
+<div><label>Full name</label><input id="pName" placeholder="Patient full name"></div>
+<div><label>Gender</label><select id="pGender"><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+<div><label>Date of birth</label><input id="pDob" type="date"></div>
+<div><label>Phone</label><input id="pPhone" placeholder="Phone number"></div>
+<div><label>Address</label><input id="pAddress" placeholder="Address"></div>
+</div>
+<label>Medical history (demo only)</label><textarea id="pHistory" placeholder="Relevant medical history"></textarea>
+<div class="actions"><button onclick="addPatient()">Save patient</button><button class="secondary" onclick="clearPatient()">Clear</button></div><div id="patientMsg" class="small"></div>
+</div>
+<div class="panel"><h2>Patient records</h2><input id="patientSearch" placeholder="Search by patient ID or name" oninput="render()"><div class="tablewrap"><table><thead><tr><th>Patient ID</th><th>Name</th><th>Gender</th><th>Date of birth</th><th>Phone</th><th>Action</th></tr></thead><tbody id="patientRows"></tbody></table></div></div>
+</section>
+
+<section id="diagnosis" class="tab hidden">
+<h2>Diagnosis record</h2><div class="panel">
+<div class="grid"><div><label>Patient</label><select id="dPatient"></select></div><div><label>Doctor name / ID</label><input id="dDoctor" placeholder="Doctor name or ID"></div><div><label>Diagnosis date</label><input id="dDate" type="date"></div></div>
+<label>Symptoms</label><textarea id="dSymptoms" placeholder="Enter reported symptoms"></textarea>
+<label>Diagnosis / clinical note</label><textarea id="dResult" placeholder="Enter diagnosis note (demonstration only)"></textarea>
+<div class="actions"><button onclick="addDiagnosis()">Save diagnosis</button></div><div id="diagnosisMsg" class="small"></div>
+</div>
+<div class="panel"><h2>Diagnosis history</h2><div class="tablewrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Doctor</th><th>Symptoms</th><th>Diagnosis note</th></tr></thead><tbody id="diagnosisRows"></tbody></table></div></div>
+</section>
+
+<section id="treatment" class="tab hidden">
+<h2>Treatment record</h2><div class="panel">
+<div class="grid"><div><label>Patient</label><select id="tPatient"></select></div><div><label>Related diagnosis</label><input id="tDiagnosis" placeholder="Diagnosis reference / summary"></div><div><label>Treatment date</label><input id="tDate" type="date"></div><div><label>Medication</label><input id="tMedication" placeholder="Medication name"></div><div><label>Dosage</label><input id="tDosage" placeholder="e.g. 500 mg"></div><div><label>Frequency</label><input id="tFrequency" placeholder="e.g. As prescribed"></div></div>
+<label>Procedure / instructions</label><textarea id="tInstructions" placeholder="Treatment procedure or instructions"></textarea>
+<div class="actions"><button onclick="addTreatment()">Save treatment</button></div><div id="treatmentMsg" class="small"></div>
+</div>
+<div class="panel"><h2>Treatment history</h2><div class="tablewrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Instructions</th></tr></thead><tbody id="treatmentRows"></tbody></table></div></div>
+</section>
+</main></section>
+<footer>University of Ilesha Hospital Cloud · HND project demonstration prototype</footer>
+</div>
+<script>
+const KEY='uoi_hospital_demo_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"patients":[],"diagnoses":[],"treatments":[]}');
+let currentUser=null;
+const $=id=>document.getElementById(id);
+const accounts={admin:{password:'admin123',role:'Administrator'},doctor:{password:'doc123',role:'Doctor'},nurse:{password:'nurse123',role:'Nurse'}};
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function login(){let u=$('username').value.trim().toLowerCase(),p=$('password').value; if(accounts[u]&&accounts[u].password===p){currentUser={name:u,role:accounts[u].role};$('login').style.display='none';$('app').style.display='block';$('who').textContent=currentUser.name+' · '+currentUser.role;$('loginError').textContent='';render()}else $('loginError').textContent='Incorrect username or password. Try one of the demo accounts.'}
+function logout(){currentUser=null;$('app').style.display='none';$('login').style.display='block';$('password').value=''}
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function val(id){return $(id).value.trim()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addPatient(){let id=val('pId'),name=val('pName');if(!id||!name){$('patientMsg').textContent='Patient ID and full name are required.';return}if(data.patients.some(p=>p.id.toLowerCase()===id.toLowerCase())){$('patientMsg').textContent='That patient ID already exists.';return}
+data.patients.push({id,name,gender:val('pGender'),dob:val('pDob'),phone:val('pPhone'),address:val('pAddress'),history:val('pHistory')});persist();clearPatient();$('patientMsg').textContent='Patient record saved in this browser.'}
+function clearPatient(){['pId','pName','pGender','pDob','pPhone','pAddress','pHistory'].forEach(x=>$(x).value='')}
+function addDiagnosis(){let patient=val('dPatient');if(!patient){$('diagnosisMsg').textContent='Register a patient first.';return}if(!val('dResult')){$('diagnosisMsg').textContent='Enter the diagnosis note.';return}data.diagnoses.push({patient,doctor:val('dDoctor'),date:val('dDate'),symptoms:val('dSymptoms'),result:val('dResult')});persist();['dDoctor','dDate','dSymptoms','dResult'].forEach(x=>$(x).value='');$('diagnosisMsg').textContent='Diagnosis saved in this browser.'}
+function addTreatment(){let patient=val('tPatient');if(!patient){$('treatmentMsg').textContent='Register a patient first.';return}if(!val('tMedication')){$('treatmentMsg').textContent='Enter a medication or treatment name.';return}data.treatments.push({patient,diagnosis:val('tDiagnosis'),date:val('tDate'),medication:val('tMedication'),dosage:val('tDosage'),frequency:val('tFrequency'),instructions:val('tInstructions')});persist();['tDiagnosis','tDate','tMedication','tDosage','tFrequency','tInstructions'].forEach(x=>$(x).value='');$('treatmentMsg').textContent='Treatment saved in this browser.'}
+function render(){if(!$('app')||$('app').style.display==='none')return;$('patientCount').textContent=data.patients.length;$('diagnosisCount').textContent=data.diagnoses.length;$('treatmentCount').textContent=data.treatments.length;
+let q=val('patientSearch').toLowerCase();$('patientRows').innerHTML=data.patients.filter(p=>(p.id+' '+p.name).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.gender)}</td><td>${esc(p.dob)}</td><td>${esc(p.phone)}</td><td><button class="danger" onclick="deletePatient('${encodeURIComponent(p.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No patient records yet.</td></tr>';
+let options=data.patients.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)}</option>`).join('');['dPatient','tPatient'].forEach(id=>$(id).innerHTML='<option value="">Select patient</option>'+options);
+$('diagnosisRows').innerHTML=data.diagnoses.map(d=>`<tr><td>${esc(patientName(d.patient))}</td><td>${esc(d.date)}</td><td>${esc(d.doctor)}</td><td>${esc(d.symptoms)}</td><td>${esc(d.result)}</td></tr>`).join('')||'<tr><td colspan="5">No diagnosis records yet.</td></tr>';
+$('treatmentRows').innerHTML=data.treatments.map(t=>`<tr><td>${esc(patientName(t.patient))}</td><td>${esc(t.date)}</td><td>${esc(t.medication)}</td><td>${esc(t.dosage)}</td><td>${esc(t.frequency)}</td><td>${esc(t.instructions)}</td></tr>`).join('')||'<tr><td colspan="6">No treatment records yet.</td></tr>'}
+function patientName(id){let p=data.patients.find(x=>x.id===id);return p?p.name:id}
+function deletePatient(id){id=decodeURIComponent(id);if(!confirm('Delete this patient and related demo records?'))return;data.patients=data.patients.filter(p=>p.id!==id);data.diagnoses=data.diagnoses.filter(d=>d.patient!==id);data.treatments=data.treatments.filter(t=>t.patient!==id);persist()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='university-ilesha-demo-data.json';a.click();URL.revokeObjectURL(a.href)}
+</script>
+</body></html>
